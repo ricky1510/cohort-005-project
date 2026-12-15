@@ -276,7 +276,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             </div>
             <p className="text-2xl font-bold">Self-paced</p>
             <p className="text-sm text-muted-foreground">
-              Learn on your schedule
+              Learn on your own schedule
             </p>
           </div>
         </div>
