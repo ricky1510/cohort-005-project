@@ -1,5 +1,5 @@
-import { MAX_NOTE_LENGTH } from "~/lib/notes";
-import { describeDraft, type NoteDraft } from "./lib/draft";
+import { z } from "zod";
+import { describeDraft, noteBodySchema, type NoteDraft } from "./lib/draft";
 
 export type { NoteDraft };
 
@@ -8,5 +8,8 @@ export type { NoteDraft };
  * count against the limit, and whether Save is worth pressing.
  */
 export function noteDraft(draft: string, savedBody: string): NoteDraft {
-  return describeDraft(draft, savedBody, MAX_NOTE_LENGTH);
+  return describeDraft(draft, savedBody);
 }
+
+/** The `save-note` form: a Note body, trimmed, non-empty and within the limit. */
+export const saveNoteSchema = z.object({ body: noteBodySchema });

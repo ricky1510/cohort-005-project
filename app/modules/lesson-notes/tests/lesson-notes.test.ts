@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { noteDraft } from "../index";
+import { noteDraft, saveNoteSchema } from "../index";
 import { MAX_NOTE_LENGTH } from "~/lib/notes";
 
 describe("noteDraft", () => {
@@ -62,5 +62,32 @@ describe("noteDraft", () => {
       tooLong: false,
       canSave: true,
     });
+  });
+});
+
+describe("saveNoteSchema", () => {
+  const parse = (body: string) => saveNoteSchema.safeParse({ body });
+
+  it("trims the Note before it is saved", () => {
+    expect(parse("  remember this\n").data).toEqual({ body: "remember this" });
+  });
+
+  it("rejects an empty or whitespace-only Note", () => {
+    expect(parse(" \n").error?.issues[0].message).toBe(
+      "Write something before saving your note."
+    );
+  });
+
+  it("accepts a Note at the limit once trimmed, and rejects one over it", () => {
+    expect(parse(`${"a".repeat(MAX_NOTE_LENGTH)}\n`).success).toBe(true);
+    expect(
+      parse("a".repeat(MAX_NOTE_LENGTH + 1)).error?.issues[0].message
+    ).toBe("Your note is over 2,000 characters, so it was not saved.");
+  });
+
+  it("agrees with the draft on what can be saved", () => {
+    for (const body of ["", "  ", "ok", "a".repeat(MAX_NOTE_LENGTH + 1)]) {
+      expect(parse(body).success).toBe(noteDraft(body, "").canSave);
+    }
   });
 });
