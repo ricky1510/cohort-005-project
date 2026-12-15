@@ -1,8 +1,13 @@
 import * as schema from "~/db/schema";
 import { markdown } from "~/lib/text";
+import { createComment, deleteComment } from "~/lib/comments.server";
+import { fakeNotifications } from "~/lib/notifications.fake.server";
 import { createTestDb, seedBaseData, type TestDb } from "~/test/setup";
 import type { CourseDecisions } from "~/modules/permissions/course-permissions.server";
 import { createLessonViewer } from "../lesson-viewer.server";
+
+/** The moment the fixtures act at. */
+export const NOW = new Date("2026-12-15T10:00:00Z");
 
 export type Decisions = Extract<CourseDecisions, { found: true }>;
 
@@ -124,19 +129,42 @@ export function signedOutDecisions(course: Decisions["course"]): Decisions {
   };
 }
 
-export function addComment(
+/** Posts a comment the way the Lesson page does, through `createComment`. */
+export async function addComment(
   db: TestDb,
   values: {
     lessonId: number;
     userId: number;
     body: string;
     parentId?: number;
-    deletedAt?: string;
   }
 ) {
-  return db
-    .insert(schema.comments)
-    .values({ ...values, body: markdown(values.body) })
-    .returning()
-    .get();
+  const result = await createComment(
+    db,
+    values.userId,
+    values.lessonId,
+    values.parentId ?? null,
+    values.body,
+    NOW,
+    fakeNotifications()
+  );
+  if (!result.ok) throw new Error(result.error);
+  return result.comment;
+}
+
+/** Soft-deletes the comment as its author, through `deleteComment`. */
+export async function removeComment(
+  db: TestDb,
+  comment: { id: number; userId: number }
+) {
+  const result = await deleteComment(
+    db,
+    comment.id,
+    comment.userId,
+    false,
+    NOW,
+    fakeNotifications()
+  );
+  if (!result.ok) throw new Error(result.error);
+  return result.comment;
 }

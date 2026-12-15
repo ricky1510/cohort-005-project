@@ -1,8 +1,6 @@
 import { describe, it, expect } from "vitest";
 import * as schema from "~/db/schema";
-import { addComment, seedCourse } from "./fixtures";
-
-const NOW = new Date("2026-12-15T10:00:00Z");
+import { NOW, addComment, seedCourse } from "./fixtures";
 
 describe("markLessonComplete", () => {
   it("records the lesson as completed at the given time", () => {
@@ -36,9 +34,9 @@ describe("markLessonComplete", () => {
 });
 
 describe("findLessonComment", () => {
-  it("finds a comment on this lesson", () => {
+  it("finds a comment on this lesson", async () => {
     const { viewer, base, lessons, db } = seedCourse();
-    const comment = addComment(db, {
+    const comment = await addComment(db, {
       lessonId: lessons.one.id,
       userId: base.user.id,
       body: "hi",
@@ -48,9 +46,9 @@ describe("findLessonComment", () => {
     );
   });
 
-  it("does not reach a comment on another lesson", () => {
+  it("does not reach a comment on another lesson", async () => {
     const { viewer, base, lessons, db } = seedCourse();
-    const comment = addComment(db, {
+    const comment = await addComment(db, {
       lessonId: lessons.two.id,
       userId: base.user.id,
       body: "hi",

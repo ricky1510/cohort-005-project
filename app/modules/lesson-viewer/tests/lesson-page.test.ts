@@ -3,13 +3,13 @@ import * as schema from "~/db/schema";
 import { saveNote } from "~/lib/notes.server";
 import { toggleBookmark } from "~/lib/bookmarks.server";
 import {
+  NOW,
   addComment,
+  removeComment,
   seedCourse,
   signedOutDecisions,
   studentDecisions,
 } from "./fixtures";
-
-const NOW = new Date("2026-12-15T10:00:00Z");
 
 async function loadFull(lessonId?: number) {
   const seed = seedCourse();
@@ -226,12 +226,12 @@ describe("loadLessonPage", () => {
     const seed = seedCourse();
     const { course, user, instructor } = seed.base;
     const lessonId = seed.lessons.one.id;
-    const question = addComment(seed.db, {
+    const question = await addComment(seed.db, {
       lessonId,
       userId: user.id,
       body: "**why?**",
     });
-    addComment(seed.db, {
+    await addComment(seed.db, {
       lessonId,
       userId: instructor.id,
       body: "because",
@@ -258,25 +258,24 @@ describe("loadLessonPage", () => {
     const seed = seedCourse();
     const { course, user } = seed.base;
     const lessonId = seed.lessons.one.id;
-    const deletedAt = NOW.toISOString();
-    const answered = addComment(seed.db, {
+    const answered = await addComment(seed.db, {
       lessonId,
       userId: user.id,
       body: "answered",
-      deletedAt,
     });
-    addComment(seed.db, {
+    await addComment(seed.db, {
       lessonId,
       userId: user.id,
       body: "reply",
       parentId: answered.id,
     });
-    addComment(seed.db, {
+    const lonely = await addComment(seed.db, {
       lessonId,
       userId: user.id,
       body: "lonely",
-      deletedAt,
     });
+    await removeComment(seed.db, answered);
+    await removeComment(seed.db, lonely);
     const page = await seed.viewer.loadLessonPage(
       studentDecisions(course, user.id),
       lessonId
@@ -295,18 +294,18 @@ describe("loadLessonPage", () => {
     const seed = seedCourse();
     const { course, user } = seed.base;
     const lessonId = seed.lessons.one.id;
-    const question = addComment(seed.db, {
+    const question = await addComment(seed.db, {
       lessonId,
       userId: user.id,
       body: "q",
     });
-    addComment(seed.db, {
+    const reply = await addComment(seed.db, {
       lessonId,
       userId: user.id,
       body: "gone",
       parentId: question.id,
-      deletedAt: NOW.toISOString(),
     });
+    await removeComment(seed.db, reply);
     const page = await seed.viewer.loadLessonPage(
       studentDecisions(course, user.id),
       lessonId
