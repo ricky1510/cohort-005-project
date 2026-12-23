@@ -18,20 +18,30 @@ function classesOf(html: string, tag: string) {
 }
 
 describe("LandingHero", () => {
-  it("left-aligns the hero text", () => {
+  it("centers the hero text", () => {
     const section = classesOf(renderHero(), "section");
-    expect(section).toContain("text-left");
-    expect(section).not.toContain("text-center");
+    expect(section).toContain("text-center");
+    expect(section).not.toContain("text-left");
   });
 
-  it("does not center the subtitle", () => {
-    expect(classesOf(renderHero(), "p")).not.toContain("mx-auto");
+  it("centers the subtitle block", () => {
+    expect(classesOf(renderHero(), "p")).toContain("mx-auto");
   });
 
-  it("starts the button row at the left edge", () => {
+  it("centers the button row", () => {
     const row = classesOf(renderHero(), "div");
-    expect(row).toContain("justify-start");
-    expect(row).not.toContain("justify-center");
+    expect(row).toContain("justify-center");
+    expect(row).not.toContain("justify-start");
+  });
+
+  it("keeps the hero centered at every width", () => {
+    const html = renderHero();
+    const classes = ["section", "h1", "p", "div"].flatMap((tag) =>
+      classesOf(html, tag)
+    );
+    const variantAlignment =
+      /:(text-(left|center|right|start|end)|justify-|mx-|ml-|mr-)/;
+    expect(classes.filter((c) => variantAlignment.test(c))).toEqual([]);
   });
 
   it("links Browse Courses to the catalogue", () => {
