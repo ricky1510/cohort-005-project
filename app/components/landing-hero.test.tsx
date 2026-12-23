@@ -36,14 +36,12 @@ describe("LandingHero", () => {
 
   it("keeps the hero centered at every width", () => {
     const html = renderHero();
-    const classes = [
-      ...classesOf(html, "section"),
-      ...classesOf(html, "p"),
-      ...classesOf(html, "div"),
-    ];
-    expect(classes.filter((c) => /^\w+:(text-|justify-|mx-)/.test(c))).toEqual(
-      []
+    const classes = ["section", "h1", "p", "div"].flatMap((tag) =>
+      classesOf(html, tag)
     );
+    const variantAlignment =
+      /:(text-(left|center|right|start|end)|justify-|mx-|ml-|mr-)/;
+    expect(classes.filter((c) => variantAlignment.test(c))).toEqual([]);
   });
 
   it("links Browse Courses to the catalogue", () => {
